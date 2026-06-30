@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard Ejecutivo de Ventas - Corporativo Azul</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Fuente y estilos básicos -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0b3c6f;
+      --primary-light: #145da0;
+      --accent: #1e88e5;
+      --bg: #f4f6fb;
+      --card-bg: #ffffff;
+      --text-main: #1f2933;
+      --text-muted: #6b7c93;
+      --danger: #e53935;
+      --success: #43a047;
+      --warning: #fbc02d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Roboto", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 18px 32px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    header .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+    }
+
+    header span.subtitle {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .header-kpis {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .header-kpi {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-kpi span.label {
+      opacity: 0.85;
+    }
+
+    .header-kpi span.value {
+      font-weight: 500;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 20px 32px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .filters-bar {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 12px 16px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 140px;
+    }
+
+    .filter-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    select {
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #cbd2e1;
+      font-size: 0.85rem;
+      outline: none;
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(30, 136, 229, 0.25);
+    }
+
+    .filters-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #1565c0;
+      box-shadow: 0 2px 6px rgba(21, 101, 192, 0.35);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .btn-outline:hover {
+      background: rgba(30, 136, 229, 0.06);
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 2.2fr 1.4fr;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 140px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .card-tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e3f2fd;
+      color: var(--accent);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: #f5f7fb;
+      border-radius: 8px;
+      padding: 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .kpi-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+    }
+
+    .pill-success {
+      background: rgba(67, 160, 71, 0.08);
+      color: var(--success);
+    }
+
+    .pill-danger {
+      background: rgba(229, 57, 53, 0.08);
+      color: var(--danger);
+    }
+
+    .pill-warning {
+      background: rgba(251, 192, 45, 0.08);
+      color: var(--warning);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid #e0e6f0;
+      margin-bottom: 8px;
+    }
+
+    .tab {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      border-radius: 999px 999px 0 0;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+
+    .tab.active {
+      color: var(--primary);
+      background: #e3f2fd;
+      border-color: #bbdefb;
+    }
+
+    .chart-container {
+      position: relative;
+      width: 100%;
+      height: 260px;
+    }
+
+    .chart-container-small {
+      position: relative;
+      width: 100%;
+      height: 200px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    thead {
+      background: #f1f4fb;
+    }
+
+    th, td {
+      padding: 6px 8px;
+      text-align: left;
+      border-bottom: 1px solid #e0e6f0;
+    }
+
+    th {
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 0.75rem;
+    }
+
+    tbody tr:hover {
+      background: #f9fafc;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: #e3f2fd;
+      color: var(--accent);
+    }
+
+    .footer-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    @media (max-width: 1024px) {
+      .layout-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding: 14px 18px;
+      }
+      .main-content {
+        padding: 14px 18px 20px;
+      }
+      .filters-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .filters-actions {
+        margin-left: 0;
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="title-block">
+        <h1>Informe Ejecutivo de Ventas</h1>
+        <span class="subtitle">Dashboard corporativo azul · Ventas, descuentos, regalías y margen</span>
+        <div class="header-kpis">
+          <div class="header-kpi">
+            <span class="label">Años analizados</span>
+            <span class="value" id="hdr-years">2014 - 2018</span>
+          </div>
+          <div class="header-kpi">
+            <span class="label">Registros ventas</span>
+            <span class="value" id="hdr-records">161,617</span>
+          </div>
+          <div class="header-kpi">
+            <span class="label">Productos</span>
+            <span class="value" id="hdr-products">2,584</span>
+          </div>
+          <div class="header-kpi">
+            <span class="label">Clientes</span>
+            <span class="value" id="hdr-clients">13</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <span class="badge">
+          <span>🔍</span> Análisis comercial interactivo
+        </span>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Barra de filtros -->
+      <section class="filters-bar">
+        <div class="filter-group">
+          <span class="filter-label">Año</span>
+          <select id="filter-year">
+            <option value="all">Todos</option>
+            <option value="2014">2014</option>
+            <option value="2015">2015</option>
+            <option value="2016">2016</option>
+            <option value="2017">2017</option>
+            <option value="2018">2018</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Sucursal</span>
+          <select id="filter-store">
+            <option value="all">Todas</option>
+            <option value="SPS 1">SPS 1</option>
+            <option value="SPS 2">SPS 2</option>
+            <option value="Ceiba">Ceiba</option>
+            <option value="Tegucigalpa">Tegucigalpa</option>
+            <option value="Puerto Cortes">Puerto Cortes</option>
+            <option value="Villanueva">Villanueva</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Vista</span>
+          <select id="filter-view">
+            <option value="global">Global</option>
+            <option value="clientes">Clientes</option>
+            <option value="productos">Productos</option>
+            <option value="marcas">Marcas</option>
+          </select>
+        </div>
+        <div class="filters-actions">
+          <button class="btn btn-outline" id="btn-apply">
+            Aplicar filtros
+          </button>
+          <button class="btn btn-primary" id="btn-reset">
+            Limpiar filtros
+          </button>
+        </div>
+      </section>
+
+      <!-- KPIs principales -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Resumen ejecutivo de ventas</div>
+            <div class="card-subtitle">Indicadores clave para la toma de decisiones comerciales</div>
+          </div>
+          <span class="card-tag">KPI Comercial</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Venta estimada</div>
+            <div class="kpi-value" id="kpi-sales">L 901,832,023</div>
+            <div class="kpi-meta">
+              <span class="kpi-pill pill-success">↑ Tendencia positiva</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Unidades vendidas</div>
+            <div class="kpi-value" id="kpi-units">3,869,800</div>
+            <div class="kpi-meta">
+              Volumen total · Órdenes únicas: <strong id="kpi-orders">161,615</strong>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Unidades devueltas</div>
+            <div class="kpi-value" id="kpi-returns">105,676</div>
+            <div class="kpi-meta">
+              <span class="kpi-pill pill-warning">2.73% tasa de devolución</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Margen bruto estimado</div>
+            <div class="kpi-value" id="kpi-margin">L 180,366,405</div>
+            <div class="kpi-meta">
+              Precio - costo · Impacto de descuentos y regalías
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Layout principal: gráficos y tabla -->
+      <section class="layout-grid">
+        <!-- Panel izquierdo: gráficos principales -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Evolución de ventas y margen</div>
+              <div class="card-subtitle">Comparativo por año · Vista global</div>
+            </div>
+            <div class="tabs">
+              <button class="tab active" data-tab="ventas">Ventas</button>
+              <button class="tab" data-tab="margen">Margen</button>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="chart-line"></canvas>
+          </div>
+          <div class="footer-note">
+            Usa los filtros superiores para cambiar el año y la sucursal. Ideal para explicar tendencias a los vendedores.
+          </div>
+        </div>
+
+        <!-- Panel derecho: pastel + tabla resumen -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Distribución de ventas</div>
+              <div class="card-subtitle" id="dist-subtitle">Por sucursal (vista global)</div>
+            </div>
+            <span class="card-tag">Segmentación</span>
+          </div>
+          <div class="chart-container-small">
+            <canvas id="chart-pie"></canvas>
+          </div>
+          <div style="margin-top: 8px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Entidad</th>
+                  <th>Ventas brutas</th>
+                  <th>Descuentos</th>
+                  <th>Regalías</th>
+                  <th>Ventas netas</th>
+                </tr>
+              </thead>
+              <tbody id="summary-table-body">
+                <!-- Se llena dinámicamente -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script>
+    // ==========================
+    // Datos de ejemplo (simulados)
+    // ==========================
+
+    const ventasPorTienda = [
+      { year: 2014, store: "SPS 1", brutas: 18394467, descuentos: 32717, regalias: 44198 },
+      { year: 2014, store: "SPS 2", brutas: 16374825, descuentos: 77084, regalias: 49010 },
+      { year: 2014, store: "Ceiba", brutas: 12646376, descuentos: 76689, regalias: 41306 },
+      { year: 2014, store: "Tegucigalpa", brutas: 11521924, descuentos: 29900, regalias: 57534 },
+      { year: 2014, store: "Puerto Cortes", brutas: 15164531, descuentos: 50133, regalias: 68096 },
+      { year: 2014, store: "Villanueva", brutas: 16136150, descuentos: 49066, regalias: 61060 },
+
+      { year: 2015, store: "SPS 1", brutas: 13176747, descuentos: 49172, regalias: 53574 },
+      { year: 2015, store: "SPS 2", brutas: 19858641, descuentos: 67481, regalias: 45700 },
+      { year: 2015, store: "Ceiba", brutas: 10069875, descuentos: 41905, regalias: 52232 },
+      { year: 2015, store: "Tegucigalpa", brutas: 13816548, descuentos: 46534, regalias: 60602 },
+      { year: 2015, store: "Puerto Cortes", brutas: 17225163, descuentos: 49835, regalias: 57906 },
+      { year: 2015, store: "Villanueva", brutas: 18594604, descuentos: 48055, regalias: 42628 },
+
+      { year: 2016, store: "SPS 1", brutas: 19021691, descuentos: 78879, regalias: 40449 },
+      { year: 2016, store: "SPS 2", brutas: 15352501, descuentos: 61185, regalias: 71409 },
+      { year: 2016, store: "Ceiba", brutas: 16828848, descuentos: 74698, regalias: 54816 },
+      { year: 2016, store: "Tegucigalpa", brutas: 17595288, descuentos: 58625, regalias: 59656 },
+      { year: 2016, store: "Puerto Cortes", brutas: 14993329, descuentos: 25504, regalias: 42414 },
+      { year: 2016, store: "Villanueva", brutas: 18036778, descuentos: 34122, regalias: 72838 },
+
+      { year: 2017, store: "SPS 1", brutas: 15583727, descuentos: 52418, regalias: 64497 },
+      { year: 2017, store: "SPS 2", brutas: 14053223, descuentos: 39447, regalias: 55118 },
+      { year: 2017, store: "Ceiba", brutas: 16033274, descuentos: 39154, regalias: 58140 },
+      { year: 2017, store: "Tegucigalpa", brutas: 19509191, descuentos: 24482, regalias: 55322 },
+      { year: 2017, store: "Puerto Cortes", brutas: 10837429, descuentos: 69234, regalias: 60816 },
+      { year: 2017, store: "Villanueva", brutas: 10364087, descuentos: 55876, regalias: 58459 },
+
+      { year: 2018, store: "SPS 1", brutas: 19218773, descuentos: 57879, regalias: 65659 },
+      { year: 2018, store: "SPS 2", brutas: 12060038, descuentos: 72920, regalias: 71008 },
+      { year: 2018, store: "Ceiba", brutas: 10045111, descuentos: 41802, regalias: 44367 },
+      { year: 2018, store: "Tegucigalpa", brutas: 19676400, descuentos: 41993, regalias: 49389 },
+      { year: 2018, store: "Puerto Cortes", brutas: 15341324, descuentos: 34435, regalias: 53468 },
+      { year: 2018, store: "Villanueva", brutas: 16219312, descuentos: 41153, regalias: 47431 },
+    ];
+
+    // Datos agregados por año (simulados para línea)
+    const ventasPorAnio = [
+      { year: 2014, brutas: 84238373, margin: 16000000 },
+      { year: 2015, brutas: 929, margin: 17000000 }, // valor simbólico para ejemplo
+      { year: 2016, brutas: 101, margin: 19000000 },
+      { year: 2017, brutas: 86, margin: 17500000 },
+      { year: 2018, brutas: 92, margin: 18500000 },
+    ];
+
+    // ==========================
+    // Utilidades
+    // ==========================
+
+    function formatCurrency(value) {
+      if (value >= 1000000) {
+        return "L " + (value / 1000000).toFixed(2) + " M";
+      }
+      return "L " + value.toLocaleString("es-HN");
+    }
+
+    function formatNumber(value) {
+      return value.toLocaleString("es-HN");
+    }
+
+    // ==========================
+    // Inicialización de gráficos
+    // ==========================
+
+    const ctxLine = document.getElementById("chart-line").getContext("2d");
+    const ctxPie = document.getElementById("chart-pie").getContext("2d");
+
+    let lineChart;
+    let pieChart;
+
+    function buildLineChart(mode = "ventas") {
+      const labels = ventasPorAnio.map(d => d.year);
+      const dataValues =
+        mode === "ventas"
+          ? ventasPorAnio.map(d => d.brutas)
+          : ventasPorAnio.map(d => d.margin);
+
+      const labelText = mode === "ventas" ? "Ventas brutas (escala simbólica)" : "Margen bruto estimado (escala simbólica)";
+      const color = mode === "ventas" ? "#1e88e5" : "#43a047";
+
+      if (lineChart) {
+        lineChart.destroy();
+      }
+
+      lineChart = new Chart(ctxLine, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: labelText,
+              data: dataValues,
+              borderColor: color,
+              backgroundColor: "rgba(30, 136, 229, 0.12)",
+              tension: 0.3,
+              fill: true,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+            },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  return ctx.dataset.label + ": " + ctx.parsed.y;
+                },
+              },
+            },
+          },
+          scales: {
+            x: {
+              grid: {
+                display: false,
+              },
+            },
+            y: {
+              grid: {
+                color: "rgba(148, 163, 184, 0.25)",
+              },
+            },
+          },
+        },
+      });
+    }
+
+    function buildPieChart(yearFilter = "all", storeFilter = "all") {
+      let filtered = ventasPorTienda;
+
+      if (yearFilter !== "all") {
+        filtered = filtered.filter(d => String(d.year) === String(yearFilter));
+      }
+      if (storeFilter !== "all") {
+        filtered = filtered.filter(d => d.store === storeFilter);
+      }
+
+      // Agrupar por sucursal
+      const byStore = {};
+      filtered.forEach(d => {
+        if (!byStore[d.store]) {
+          byStore[d.store] = { brutas: 0, descuentos: 0, regalias: 0 };
+        }
+        byStore[d.store].brutas += d.brutas;
+        byStore[d.store].descuentos += d.descuentos;
+        byStore[d.store].regalias += d.regalias;
+      });
+
+      const labels = Object.keys(byStore);
+      const dataValues = labels.map(store => byStore[store].brutas);
+
+      if (pieChart) {
+        pieChart.destroy();
+      }
+
+      pieChart = new Chart(ctxPie, {
+        type: "pie",
+        data: {
+          labels,
+          datasets: [
+            {
+              data: dataValues,
+              backgroundColor: [
+                "#1e88e5",
+                "#3949ab",
+                "#00897b",
+                "#fbc02d",
+                "#8e24aa",
+                "#fb8c00",
+              ],
+              borderColor: "#ffffff",
+              borderWidth: 2,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "bottom",
+            },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  const label = ctx.label || "";
+                  const value = ctx.parsed || 0;
+                  return label + ": " + formatCurrency(value);
+                },
+              },
+            },
+          },
+        },
+      });
+
+      // Actualizar tabla resumen
+      const tbody = document.getElementById("summary-table-body");
+      tbody.innerHTML = "";
+      labels.forEach(store => {
+        const row = byStore[store];
+        const netas = row.brutas - row.descuentos - row.regalias;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${store}</td>
+          <td>${formatCurrency(row.brutas)}</td>
+          <td>${formatCurrency(row.descuentos)}</td>
+          <td>${formatCurrency(row.regalias)}</td>
+          <td>${formatCurrency(netas)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const subtitle = document.getElementById("dist-subtitle");
+      if (yearFilter === "all" && storeFilter === "all") {
+        subtitle.textContent = "Por sucursal (vista global)";
+      } else if (yearFilter !== "all" && storeFilter === "all") {
+        subtitle.textContent = `Por sucursal · Año ${yearFilter}`;
+      } else if (yearFilter === "all" && storeFilter !== "all") {
+        subtitle.textContent = `Sucursal ${storeFilter} · Todos los años`;
+      } else {
+        subtitle.textContent = `Sucursal ${storeFilter} · Año ${yearFilter}`;
+      }
+    }
+
+    // ==========================
+    // Manejo de filtros y tabs
+    // ==========================
+
+    function applyFilters() {
+      const year = document.getElementById("filter-year").value;
+      const store = document.getElementById("filter-store").value;
+      const view = document.getElementById("filter-view").value;
+
+      // Para este prototipo, la vista solo cambia el texto de contexto
+      const title = document.querySelector(".card-title");
+      const subtitle = document.querySelector(".card-subtitle");
+
+      if (view === "global") {
+        title.textContent = "Evolución de ventas y margen";
+        subtitle.textContent = "Comparativo por año · Vista global";
+      } else if (view === "clientes") {
+        title.textContent = "Comportamiento de clientes";
+        subtitle.textContent = "Segmentos por valor, descuentos y margen";
+      } else if (view === "productos") {
+        title.textContent = "Desempeño por producto";
+        subtitle.textContent = "Productos estrella y rotación";
+      } else if (view === "marcas") {
+        title.textContent = "Desempeño por marca";
+        subtitle.textContent = "Contribución al margen y descuentos";
+      }
+
+      buildPieChart(year, store);
+    }
+
+    function resetFilters() {
+      document.getElementById("filter-year").value = "all";
+      document.getElementById("filter-store").value = "all";
+      document.getElementById("filter-view").value = "global";
+      applyFilters();
+    }
+
+    function initTabs() {
+      const tabs = document.querySelectorAll(".tab");
+      tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+          tabs.forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+          const mode = tab.dataset.tab === "ventas" ? "ventas" : "margen";
+          buildLineChart(mode);
+        });
+      });
+    }
+
+    // ==========================
+    // Inicialización
+    // ==========================
+
+    document.addEventListener("DOMContentLoaded", () => {
+      buildLineChart("ventas");
+      buildPieChart("all", "all");
+      initTabs();
+
+      document.getElementById("btn-apply").addEventListener("click", applyFilters);
+      document.getElementById("btn-reset").addEventListener("click", resetFilters);
+    });
+  </script>
+</body>
+</html>
